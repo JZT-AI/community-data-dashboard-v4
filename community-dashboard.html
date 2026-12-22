@@ -650,18 +650,14 @@
         .trend-picker-results { max-height: 208px; overflow-y: auto; align-content: flex-start; padding: 2px; }
         .trend-picker-panel { margin-top: 10px; padding: 14px; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; }
     
-.dashboard-category-icon{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:32px;height:32px;border-radius:10px;border:1px solid #e2e8f0;background:linear-gradient(145deg,#fff,#f1f5f9);color:#64748b;box-shadow:0 1px 2px rgba(15,23,42,.04),inset 0 1px 0 #fff;transition:background .15s,border-color .15s,color .15s}
-.dashboard-category-icon.is-active{border-color:#ddd6fe;background:linear-gradient(145deg,#faf5ff,#ede9fe);color:#5b46e5}
+.dashboard-category-icon{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:32px;height:32px;border-radius:10px;border:1px solid #eef2f7;background:#f8fafc;color:#64748b;box-shadow:none;transition:background .15s,border-color .15s,color .15s}
+.dashboard-category-icon.is-active{border-color:#ede9fe;background:#f3f0ff;color:#5b46e5}
 
 .dashboard-summary-label{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;color:#64748b}
-.dashboard-summary-icon{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:40px;height:40px;border-radius:12px;border:1px solid #dbeafe;background:linear-gradient(145deg,#f8fbff,#eff6ff);color:#3b6fd8;box-shadow:0 1px 2px rgba(15,23,42,.04),inset 0 1px 0 #fff}
-.dashboard-summary-icon.is-violet{border-color:#ede9fe;background:linear-gradient(145deg,#fcfaff,#f3efff);color:#7c5cda}
+.dashboard-summary-icon{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:40px;height:40px;border-radius:12px;border:1px solid #eef2f7;background:#f8fafc;color:#64748b;box-shadow:none}
 .dashboard-summary-icon svg{width:24px;height:24px}
 
-.dashboard-summary-icon.is-slate{border-color:#e2e8f0;background:linear-gradient(145deg,#fafcff,#f1f5f9);color:#64748b}
-.dashboard-summary-icon.is-green{border-color:#d1fae5;background:linear-gradient(145deg,#f6fffb,#ecfdf5);color:#059669}
-.dashboard-summary-icon.is-indigo{border-color:#e0e7ff;background:linear-gradient(145deg,#fafaff,#eef2ff);color:#6366f1}
-.dashboard-summary-icon.is-red{border-color:#ffe4e6;background:linear-gradient(145deg,#fffafa,#fff1f2);color:#ef4444}
+.dashboard-summary-icon.is-red{border-color:#ffe4e6;background:#fff1f2;color:#ef4444}
 
 .detail-primary-tab{padding-bottom:12px;border-bottom:2px solid transparent;font-size:15px;line-height:22px;font-weight:600;color:#64748b;white-space:nowrap}
 .detail-primary-tab:hover{color:#334155}.detail-primary-tab.is-active{color:#5b46e5;border-color:#6c5ce7}
@@ -1537,7 +1533,7 @@
                     <div class="mb-3 text-sm font-semibold text-slate-700">接入数据统计</div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6" :class="accessOverviewObjectType==='house' ? 'xl:grid-cols-5' : 'xl:grid-cols-4'">
                         <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
-                            <div class="dashboard-summary-label" :title="accessOverviewObjectType==='house' ? '截至统计时点处于上架状态的来源房源有效总量' : '沿用前期有效总量口径'"><span data-summary-icon="今日累计总量" aria-hidden="true" class="dashboard-summary-icon is-slate" v-html="dashboardAccessSummaryIcon('今日累计总量')"></span><span>今日累计总量</span></div>
+                            <div class="dashboard-summary-label" :title="accessOverviewObjectType==='house' ? '截至统计时点处于上架状态的来源房源有效总量' : '沿用前期有效总量口径'"><span data-summary-icon="今日累计总量" aria-hidden="true" class="dashboard-summary-icon" v-html="dashboardAccessSummaryIcon('今日累计总量')"></span><span>今日累计总量</span></div>
                             <div class="mt-2 text-3xl font-bold text-slate-900">{{ formatNumber(accessCurrentOverview.total) }}</div>
                             <div class="mt-2 text-sm" :class="trendClass(accessCurrentOverview.totalTrend)">较昨日同期 {{ accessCurrentOverview.totalTrend }}</div>
                         </div>
@@ -1547,13 +1543,13 @@
                             <div class="mt-2 text-sm" :class="trendClass(accessCurrentOverview.newTrend)">较昨日同期 {{ accessCurrentOverview.newTrend }}</div>
                         </div>
                         <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
-                            <div class="dashboard-summary-label"><span data-summary-icon="今日更新" aria-hidden="true" class="dashboard-summary-icon is-green" v-html="dashboardAccessSummaryIcon('今日更新')"></span><span>今日更新</span></div>
+                            <div class="dashboard-summary-label"><span data-summary-icon="今日更新" aria-hidden="true" class="dashboard-summary-icon" v-html="dashboardAccessSummaryIcon('今日更新')"></span><span>今日更新</span></div>
                             <div class="mt-2 text-3xl font-bold text-green-600">{{ formatNumber(accessCurrentOverview.updatedToday) }}</div>
                             <div class="mt-2 text-sm" :class="trendClass(accessCurrentOverview.updateTrend)">较昨日同期 {{ accessCurrentOverview.updateTrend }}</div>
                         </div>
                         <div v-if="accessOverviewObjectType==='house'" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <div class="dashboard-summary-label whitespace-nowrap"><span data-summary-icon="渠道采集率" aria-hidden="true" class="dashboard-summary-icon is-indigo" v-html="dashboardAccessSummaryIcon('渠道采集率')"></span><span>渠道采集率</span></div>
+                                <div class="dashboard-summary-label whitespace-nowrap"><span data-summary-icon="渠道采集率" aria-hidden="true" class="dashboard-summary-icon" v-html="dashboardAccessSummaryIcon('渠道采集率')"></span><span>渠道采集率</span></div>
                                 <button v-if="dashDenominators.length" @click="openDashDenominators()" class="text-xs text-blue-600 hover:text-blue-800 hover:underline whitespace-nowrap">分母维护</button>
                             </div>
                             <div class="mt-2 text-3xl font-bold text-indigo-600">{{ dashChannelRate }}</div><div class="mt-2 text-xs text-slate-500">已填写分母 {{ dashRateDenominators.filter(item=>Number(item.denominator)>0).length }} / {{ dashRateDenominators.length }} 个来源</div>
@@ -1698,7 +1694,7 @@
                         <div class="mt-2 text-3xl font-bold text-slate-900">{{ formatNumber(bizBoardTotals.validHouses) }}<span class="ml-1 text-sm font-normal text-slate-400">套</span></div>
                                             </div>
                     <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 text-left" title="统计挂牌状态为上架且安家顾问关联状态为已关联的业务房源，取消关联不计入；同一房源去重统计">
-                        <div class="dashboard-summary-label"><span data-summary-icon="安家顾问关联上架房源" aria-hidden="true" class="dashboard-summary-icon is-violet" v-html="dashboardSummaryIcon('users')"></span><span>安家顾问关联上架房源</span></div>
+                        <div class="dashboard-summary-label"><span data-summary-icon="安家顾问关联上架房源" aria-hidden="true" class="dashboard-summary-icon" v-html="dashboardSummaryIcon('users')"></span><span>安家顾问关联上架房源</span></div>
                         <div class="mt-2 text-3xl font-bold text-slate-900">{{ formatNumber(bizBoardTotals.advisorLinked) }}<span class="ml-1 text-sm font-normal text-slate-400">套</span></div>
                                             </div>
 </div>
