@@ -1568,7 +1568,7 @@
                 </div>
                 
                 <panel :title="`${accessOverviewObjectLabel}接入监控表`">
-                    <template v-if="accessOverviewObjectType==='house'" #title-extra>
+                    <template v-if="['house','community'].includes(accessOverviewObjectType)" #title-extra>
                         <div class="inline-flex rounded-lg bg-slate-100 p-0.5">
                             <button v-for="v in [{k:'overview',t:'总览'},{k:'detail',t:'明细'}]" :key="v.k" @click="accessMonitorView=v.k" :class="accessMonitorView===v.k ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'" class="rounded-md px-3 py-1 text-xs font-medium transition-colors">{{ v.t }}</button>
                         </div>
@@ -1601,7 +1601,7 @@
                         <div v-if="!accessCurrentOverviewTable.length" class="py-12 text-center text-sm text-slate-400">当前城市暂无可用来源统计，请切换城市查看</div>
                     </div>
                     <template v-else>
-                        <template v-if="accessOverviewObjectType==='house'">
+                        <template v-if="['house','community'].includes(accessOverviewObjectType)">
                         <div class="flex flex-wrap items-center gap-3 px-5 pt-4">
                             <div class="inline-flex flex-wrap rounded-lg bg-slate-100 p-1">
                                 <button v-for="src in accessRegionSourceOptions" :key="src" @click="accessRegionSource=src" :class="accessRegionSource===src ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700'" class="whitespace-nowrap rounded-md px-4 py-1.5 text-sm font-medium transition-colors">{{ src }}</button>
@@ -1643,7 +1643,7 @@
                             <div v-if="!accessRegionRows.length" class="py-12 text-center text-sm text-slate-400">{{ accessRegionEmptyText }}</div>
                         </div>
                         </template>
-                        <div v-else class="mx-5 my-5 flex h-32 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 text-sm text-slate-500">分行政区 / 板块明细仅支持房源对象</div>
+                        <div v-else class="mx-5 my-5 flex h-32 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 text-sm text-slate-500">当前对象暂无行政区 / 板块明细</div>
                     </template>
                 </panel>
                 <panel title="近30天趋势">
@@ -4636,9 +4636,20 @@ const housingDataApp = createApp({
         accessOverviewObjectLabel(){
             return this.accessOverviewObjectOptions.find(item=>item.value===this.accessOverviewObjectType)?.label || '房源'
         },
-        accessRegionSourceOptions(){return Object.keys(this.accessRegionData)},
+        accessActiveRegionData(){
+            if(this.accessOverviewObjectType!=='community')return this.accessRegionData;
+            // Independent community demonstration counts, balanced to each source overview.
+            const positions=Object.values(this.accessRegionData)[0]||[];
+            const locations=positions.slice(0,3).map(r=>({region:r.region,blocks:r.blocks.slice(0,2).map(b=>b.block)}));
+            locations.push({region:'未归属行政区',blocks:['未归属板块']});
+            return Object.fromEntries(this.accessCurrentOverviewTable.map(source=>{
+                const counts=locations.map((r,i)=>Object.fromEntries([['validHouses','total'],['newHouses','new'],['updatedHouses','updated']].map(([k,metric])=>[k,Math.floor(source[metric]/locations.length)+(i<source[metric]%locations.length?1:0)])));
+                return [source.sourceName,locations.map((r,i)=>({...r,...counts[i],blocks:r.blocks.map((block,j)=>({block,...Object.fromEntries(Object.entries(counts[i]).map(([k,v])=>[k,Math.floor(v/r.blocks.length)+(j<v%r.blocks.length?1:0)]))}))}))];
+            }));
+        },
+        accessRegionSourceOptions(){return this.accessOverviewObjectType==='community'?Object.keys(this.accessActiveRegionData):Object.keys(this.accessRegionData)},
         accessRegionVisibleData(){
-            return (this.accessRegionData[this.accessRegionSource]||[])
+            return (this.accessActiveRegionData[this.accessRegionSource]||[])
                 .filter(row=>!this.isZeroAccessQuantity(row.validHouses))
                 .map(row=>({...row,blocks:(row.blocks||[]).filter(block=>!this.isZeroAccessQuantity(block.validHouses)).sort((a,b)=>Number(b.validHouses||0)-Number(a.validHouses||0))}))
         },
@@ -4647,7 +4658,7 @@ const housingDataApp = createApp({
             return this.accessRegionVisibleData.filter(row=>!district||row.region.includes(district)).flatMap(row=>row.blocks.map(block=>({district:row.region,block:block.block})))
         },
         accessRegionTotal(){
-            const rows=this.accessRegionData[this.accessRegionSource]||[];
+            const rows=this.accessActiveRegionData[this.accessRegionSource]||[];
             return Object.fromEntries(['validHouses','newHouses','updatedHouses'].map(key=>[key,rows.some(row=>!this.isKnownAccessQuantity(row[key]))?null:rows.reduce((n,row)=>n+Number(row[key]),0)]))
         },
         accessRegionSearchLabel(){
@@ -4661,7 +4672,7 @@ const housingDataApp = createApp({
                 .sort((a,b)=>Number(b.validHouses||0)-Number(a.validHouses||0))
         },
         accessRegionEmptyText(){
-            return this.accessRegionKeyword||this.accessBlockKeyword ? '没有符合条件且有有效房源的行政区 / 板块，请调整搜索或切换来源' : '当前来源暂无有效房源的行政区 / 板块，请切换来源或城市查看'
+            const object=this.accessOverviewObjectType==='community'?'小区':'房源';return this.accessRegionKeyword||this.accessBlockKeyword ? '没有符合条件且有有效'+object+'的行政区 / 板块，请调整搜索或切换来源' : '当前来源暂无有效'+object+'的行政区 / 板块，请切换来源或城市查看'
         },
         bizBoardTotals(){
             const stats=this.fieldPerfSource==='全部来源' ? Object.values(this.fieldPerfSourceStats) : [this.fieldPerfSourceStats[this.fieldPerfSource]].filter(Boolean);
@@ -4762,7 +4773,7 @@ const housingDataApp = createApp({
             return ['新增量','更新量']
         },
         accessTrendHasData(){
-            if(this.accessMonitorView==='detail') return this.accessOverviewObjectType==='house' && this.accessRegionRows.length>0;
+            if(this.accessMonitorView==='detail') return ['house','community'].includes(this.accessOverviewObjectType) && this.accessRegionRows.length>0;
             return this.accessCurrentOverviewTable.length>0
         },
         accessHouseSourceOptions(){
@@ -6353,7 +6364,7 @@ const housingDataApp = createApp({
             });
             const labels=dates.map(date=>`${String(date.getUTCMonth()+1).padStart(2,'0')}-${String(date.getUTCDate()).padStart(2,'0')}`);
             if(this.accessMonitorView==='detail'){
-                const rows=this.accessRegionData[this.accessRegionSource]||[];
+                const rows=this.accessActiveRegionData[this.accessRegionSource]||[];
                 const region=rows.find(item=>item.region===this.accessTrendRegion);
                 const block=region?.blocks.find(item=>item.block===this.accessTrendBlock);
                 const target=block||region;
@@ -6654,7 +6665,7 @@ const housingDataApp = createApp({
             if(!this.accessTrendRegion)return;
             const region=visible.find(row=>row.region===this.accessTrendRegion);
             if(!region || this.accessTrendBlock&&!region.blocks.some(block=>block.block===this.accessTrendBlock)){
-                const raw=(this.accessRegionData[this.accessRegionSource]||[]).find(row=>row.region===this.accessTrendRegion);
+                const raw=(this.accessActiveRegionData[this.accessRegionSource]||[]).find(row=>row.region===this.accessTrendRegion);
                 const rawBlock=(raw?.blocks||[]).find(block=>block.block===this.accessTrendBlock);
                 const confirmedZero=this.isZeroAccessQuantity(raw?.validHouses)||this.isZeroAccessQuantity(rawBlock?.validHouses);
                 this.resetAccessTrend();
@@ -7465,6 +7476,8 @@ const housingDataApp = createApp({
         accessOverviewObjectType(){
             this.dashDenominatorOpen=false;this.dashDenominatorDraft=[];this.dashDenominatorError='';
             this.accessMonitorView='overview';
+            this.accessRegionSource=this.accessRegionSourceOptions[0]||'';
+            this.accessRegionKeywordDraft='';this.accessBlockKeywordDraft='';this.accessRegionKeyword='';this.accessBlockKeyword='';this.accessExpandedRegions={};
             this.resetAccessTrend();
             this.accessTrendSource='全部来源';
             this.$nextTick(()=>this.renderAccessOverviewChart());
